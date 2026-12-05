@@ -1,0 +1,35 @@
+{
+ "task1avg": {
+  "params": 8694991,
+  "gmac_per_frame": 902.661187584,
+  "out_shape": [
+   1,
+   5,
+   3,
+   960,
+   1664
+  ]
+ },
+ "pix": {
+  "params": 8694991,
+  "gmac_per_frame": 902.661187584,
+  "out_shape": [
+   1,
+   5,
+   3,
+   960,
+   1664
+  ]
+ },
+ "shindofa": {
+  "params": 2161795,
+  "gmac_per_frame": 215.6544,
+  "out_shape": [
+   1,
+   5,
+   3,
+   240,
+   416
+  ]
+ }
+}

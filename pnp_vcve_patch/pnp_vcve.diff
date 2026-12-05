@@ -1,0 +1,148 @@
+diff --git a/.gitignore b/.gitignore
+old mode 100644
+new mode 100755
+diff --git a/Dockerfile b/Dockerfile
+old mode 100644
+new mode 100755
+diff --git a/mmedit/apis/train.py b/mmedit/apis/train.py
+index be0c5b3..e43886f 100755
+--- a/mmedit/apis/train.py
++++ b/mmedit/apis/train.py
+@@ -284,7 +284,6 @@ def _non_dist_train(model,
+ 
+     # step 2: cfg.data.train_dataloader has highest priority
+     train_loader_cfg = dict(loader_cfg, **cfg.data.get('train_dataloader', {}))
+-    breakpoint()
+     data_loaders = [build_dataloader(ds, **train_loader_cfg) for ds in dataset]
+ 
+     # put model on gpus/cpus
+diff --git a/mmedit/datasets/builder.py b/mmedit/datasets/builder.py
+index 5289a12..b12745a 100755
+--- a/mmedit/datasets/builder.py
++++ b/mmedit/datasets/builder.py
+@@ -161,7 +161,7 @@ def build_dataloader(dataset,
+         worker_init_fn, num_workers=num_workers, rank=rank,
+         seed=seed) if seed is not None else None
+ 
+-    if version.parse(torch.__version__) >= version.parse('1.7.0'):
++    if version.parse(torch.__version__) >= version.parse('1.7.0') and num_workers > 0:
+         kwargs['persistent_workers'] = persistent_workers
+ 
+     data_loader = DataLoader(
+diff --git a/mmedit/datasets/pipelines/augmentation.py b/mmedit/datasets/pipelines/augmentation.py
+index 27c71a2..c289b7e 100755
+--- a/mmedit/datasets/pipelines/augmentation.py
++++ b/mmedit/datasets/pipelines/augmentation.py
+@@ -1493,7 +1493,11 @@ class GenerateSegmentIndices_Mix_Compress:
+             raise ValueError('The input sequence is not long enough to '
+                              'support the current choice of [interval] or '
+                              '[num_input_frames].')
+-        start_frame_idx = np.random.randint(0, self.sequence_length - num_input_frames * interval + 1)
++        import os as _os
++        if _os.environ.get('FORCE_SEG_START') is not None:
++            start_frame_idx = 0
++        else:
++            start_frame_idx = np.random.randint(0, self.sequence_length - num_input_frames * interval + 1)
+         end_frame_idx = start_frame_idx + num_input_frames * interval
+         neighbor_list = list(range(start_frame_idx, end_frame_idx, interval))
+         neighbor_list = [v + self.start_idx for v in neighbor_list]
+@@ -1713,7 +1717,8 @@ class GenerateSegmentIndices_LR(GenerateSegmentIndices):
+             raise ValueError('The input sequence is not long enough to '
+                              'support the current choice of [interval] or '
+                              '[num_input_frames].')
+-        start_frame_idx = np.random.randint(0, self.sequence_length - num_input_frames * interval + 1)
++        import os as _os
++        start_frame_idx = 0 if _os.environ.get("FORCE_SEG_START") is not None else np.random.randint(0, self.sequence_length - num_input_frames * interval + 1)
+         end_frame_idx = start_frame_idx + num_input_frames * interval
+         neighbor_list = list(range(start_frame_idx, end_frame_idx, interval))
+         neighbor_list = [v + self.start_idx for v in neighbor_list]
+diff --git a/mmedit/datasets/pipelines/loading_ipb.py b/mmedit/datasets/pipelines/loading_ipb.py
+index 4f1b351..a67dd9f 100755
+--- a/mmedit/datasets/pipelines/loading_ipb.py
++++ b/mmedit/datasets/pipelines/loading_ipb.py
+@@ -251,6 +251,7 @@ class LoadImageFromFileList_ipb(LoadImageFromFile):
+         slices=[]
+         mvs=[]
+         partitions=[]
++        p_offset=0
+ 
+         if self.save_original_img:
+             ori_imgs = []
+diff --git a/mmedit/datasets/sr_reds_multiple_gt_compress_dataset.py b/mmedit/datasets/sr_reds_multiple_gt_compress_dataset.py
+index f5cf3d5..a266410 100755
+--- a/mmedit/datasets/sr_reds_multiple_gt_compress_dataset.py
++++ b/mmedit/datasets/sr_reds_multiple_gt_compress_dataset.py
+@@ -67,6 +67,8 @@ class SRREDSMultipleGTCompressDataset(BaseSRDataset):
+             val_partition = ['000', '011', '015', '020']
+         elif self.val_partition == 'official':
+             val_partition = [f'{i:03d}' for i in range(240, 270)]
++        elif isinstance(self.val_partition, (list, tuple)):
++            val_partition = [f'{int(v):03d}' for v in self.val_partition]
+         else:
+             raise ValueError(
+                 f'Wrong validation partition {self.val_partition}.'
+@@ -166,6 +168,8 @@ class SRREDSMultipleGTMixCompressDataset(BaseSRDataset):
+             val_partition = ['000', '011', '015', '020']
+         elif self.val_partition == 'official':
+             val_partition = [f'{i:03d}' for i in range(240, 270)]
++        elif isinstance(self.val_partition, (list, tuple)):
++            val_partition = [f'{int(v):03d}' for v in self.val_partition]
+         else:
+             raise ValueError(
+                 f'Wrong validation partition {self.val_partition}.'
+diff --git a/mmedit/models/restorers/basic_restorer.py b/mmedit/models/restorers/basic_restorer.py
+index 2231568..74d4ff0 100755
+--- a/mmedit/models/restorers/basic_restorer.py
++++ b/mmedit/models/restorers/basic_restorer.py
+@@ -134,6 +134,14 @@ class BasicRestorer(BaseModel):
+         output = tensor2img(output)
+         gt = tensor2img(gt)
+ 
++        import os as _os
++        _cc = int(_os.environ.get('EVAL_CENTER_CROP', '0'))
++        if _cc > 0:
++            _h, _w = output.shape[:2]
++            _t, _l = (_h - _cc) // 2, (_w - _cc) // 2
++            output = output[_t:_t+_cc, _l:_l+_cc]
++            gt = gt[_t:_t+_cc, _l:_l+_cc]
++
+         eval_result = dict()
+         for metric in self.test_cfg.metrics:
+             eval_result[metric] = self.allowed_metrics[metric](output, gt,
+diff --git a/mmedit/models/restorers/basicvsr.py b/mmedit/models/restorers/basicvsr.py
+index 9d35da4..58e2212 100755
+--- a/mmedit/models/restorers/basicvsr.py
++++ b/mmedit/models/restorers/basicvsr.py
+@@ -33,6 +33,7 @@ class BasicVSR(BasicRestorer):
+     def __init__(self,
+                  generator,
+                  pixel_loss,
++                 feature_loss=None,
+                  ensemble=None,
+                  train_cfg=None,
+                  test_cfg=None,
+@@ -216,14 +217,16 @@ class BasicVSR(BasicRestorer):
+                 mmcv.imwrite(tensor2img(output), save_path)
+             elif output.ndim == 5:  # a sequence, key = 000
+                 folder_name = meta[0]['key'].split('/')[0]
++                _lqp = meta[0].get('lq_path', None)
+                 for i in range(0, output.size(1)):
++                    _fn = osp.splitext(osp.basename(_lqp[i]))[0] if _lqp is not None else '%08d'%i
+                     if isinstance(iteration, numbers.Number):
+                         save_path_i = osp.join(
+                             save_path, folder_name,
+-                            f'{i:08d}-{iteration + 1:06d}.png')
++                            f'{_fn}-{iteration + 1:06d}.png')
+                     elif iteration is None:
+                         save_path_i = osp.join(save_path, folder_name,
+-                                               f'{i:08d}.png')
++                                               f'{_fn}.png')
+                     else:
+                         raise ValueError('iteration should be number or None, '
+                                          f'but got {type(iteration)}')
+diff --git a/requirements.txt b/requirements.txt
+old mode 100644
+new mode 100755
+diff --git a/script.sh b/script.sh
+old mode 100644
+new mode 100755

@@ -1,0 +1,46 @@
+{
+ "params": 8694991,
+ "gpu": "NVIDIA GeForce GTX 1080 Ti",
+ "cases": [
+  {
+   "cls": "D",
+   "seq": "BasketballPass",
+   "res": "416x240",
+   "tile": 0,
+   "frames": 100,
+   "ms_per_frame": 265.7562732696533,
+   "fps": 3.7628462639726137,
+   "peak_mem_gb": 1.1989765167236328
+  },
+  {
+   "cls": "C",
+   "seq": "BQMall",
+   "res": "832x480",
+   "tile": 384,
+   "frames": 100,
+   "ms_per_frame": 2328.07461977005,
+   "fps": 0.4295394965040994,
+   "peak_mem_gb": 1.6823654174804688
+  },
+  {
+   "cls": "C",
+   "seq": "BQMall",
+   "res": "832x480",
+   "tile": 0,
+   "frames": 100,
+   "ms_per_frame": 1028.1520462036133,
+   "fps": 0.9726187908611738,
+   "peak_mem_gb": 4.695976257324219
+  },
+  {
+   "cls": "E",
+   "seq": "FourPeople",
+   "res": "1280x720",
+   "tile": 384,
+   "frames": 64,
+   "ms_per_frame": 3086.953215301037,
+   "fps": 0.3239440089481502,
+   "peak_mem_gb": 2.0454177856445312
+  }
+ ]
+}
