@@ -1,0 +1,12 @@
+key	yuv	W	H	fps	nf	labeldir	labelpref
+BasketballPass	BasketballPass_416x240_50.yuv	416	240	50	100	ClassD/BasketballPass	BasketballPass_416x240_50
+BlowingBubbles	BlowingBubbles_416x240_50.yuv	416	240	50	100	ClassD/BlowingBubbles	BlowingBubbles_416x240_50
+BQSquare	BQSquare_416x240_60.yuv	416	240	60	100	ClassD/BQSquare	BQSquare_416x240_60
+RaceHorsesD	RaceHorses_416x240_30.yuv	416	240	30	100	ClassD/RaceHorsesD	RaceHorses_416x240_30
+BasketballDrill	BasketballDrill_832x480_50.yuv	832	480	50	100	ClassC/BasketballDrill	BasketballDrill_832x480_50
+BQMall	BQMall_832x480_60.yuv	832	480	60	100	ClassC/BQMall	BQMall_832x480_60
+PartyScene	PartyScene_832x480_50.yuv	832	480	50	100	ClassC/PartyScene	PartyScene_832x480_50
+RaceHorsesC	RaceHorses_832x480_30.yuv	832	480	30	100	ClassC/RaceHorsesC	RaceHorses_832x480_30
+FourPeople	FourPeople_1280x720_60.yuv	1280	720	60	64	ClassE/FourPeople	FourPeople_1280x720_60
+Johnny	Johnny_1280x720_60.yuv	1280	720	60	64	ClassE/Johnny	Johnny_1280x720_60
+KristenAndSara	KristenAndSara_1280x720_60.yuv	1280	720	60	64	ClassE/KristenAndSara	KristenAndSara_1280x720_60

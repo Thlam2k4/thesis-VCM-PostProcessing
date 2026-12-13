@@ -47,7 +47,9 @@ results/          kết quả gốc: BD-mAP và BD-rate theo chuỗi và Class (
 1. Clone [PnP-VCVE](https://github.com/ZeldaM1/PnP-VCVE) tại commit `a2dc933`. Chạy `git apply pnp_vcve_patch/pnp_vcve.diff`, rồi chép `taskaware_defs.py` và `yolo_task_defs.py` vào thư mục gốc repo.
 2. Clone [YOLOv5](https://github.com/ultralytics/yolov5) vào `PnP-VCVE/yolov5`. Code YOLOv5 dùng giấy phép AGPL nên không được đóng gói kèm.
 3. Đặt `vcm/` làm thư mục dữ liệu (`/path/to/sfu_dl`). Thay các chuỗi `/path/to/PnP-VCVE` và `/path/to/sfu_dl` trong script bằng đường dẫn thực tế.
-4. Mã hóa SFU-HW-Objects bằng HM 16.26 LD ở QP 22–47. Tách khung: 100–199 để huấn luyện, 200–239 để kiểm định, phần còn lại để kiểm thử.
-5. Khởi tạo bằng `iconvsr_reds4` chính thức của OpenMMLab. Huấn luyện: `bash vcm/conv/run.sh task1`. Đánh giá: `bash vcm/conv/final.sh task1`.
+4. Mã hóa SFU-HW-Objects bằng HM 16.26 LD ở QP 22–47. Tách khung: 100–199 để huấn luyện, 200–239 để kiểm định, phần còn lại để kiểm thử. Script: `vcm/run_multi_hm.sh` + `vcm/encode_q4247.sh` (kiểm thử), `vcm/build_train_multi.sh` + `vcm/_encode_train_extraqp.sh` (huấn luyện), `vcm/build_val.sh` (kiểm định). Bitrate HM đã dùng: `vcm/hm_multi/bitrate.csv`.
+5. Khởi tạo bằng `iconvsr_reds4` chính thức của OpenMMLab. Huấn luyện và chọn checkpoint: `bash vcm/conv/run.sh task1`. Lấy trung bình hai checkpoint tốt nhất trên tập kiểm định: `python vcm/conv/avg_ckpt.py task1avg_14_18.pth iter_14000.pth iter_18000.pth`. Đánh giá: `CKPT=.../task1avg_14_18.pth bash vcm/conv/final.sh task1avg`. Bảng BD: `python3 vcm/conv/q4_shindo2.py`.
+
+Hướng dẫn chạy từng bước (chạy thử nhanh và chạy full, kèm kết quả mong đợi): [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
 
 Môi trường: Docker `zhm-yolo` (PyTorch 1.8, mmcv-full 1.6.0), SAM 2.1 Hiera-S, GPU 11 GB. Checkpoint không được đưa lên repo vì dung lượng khoảng 122 MB.
